@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مولّد بطاقات معرض العلوم - CV QR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --navy: #123056;
+      --navy-dark: #0b1e38;
+      --gold: #c9a24b;
+      --gold-light: #f3e2b3;
+      --cream: #fbf7ec;
+      --bg: #eef2f7;
+      --panel: #ffffff;
+      --text: #123056;
+      --border: #d9e0ea;
+    }
+
+    body.dark {
+      --bg: #0c1322;
+      --panel: #151f33;
+      --text: #eef2f7;
+      --border: #283754;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .app {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .panel-header h2 { font-size: 18px; font-weight: 800; }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .field textarea { min-height: 70px; resize: vertical; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-gold { background: linear-gradient(135deg, #d7b45c, #b3892f); color: #0b1e38; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      grid-column: span 2;
+    }
+
+    /* البطاقة */
+    .preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-stage {
+      width: 100%;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      padding: 8px 0;
+    }
+
+    .badge-card {
+      width: 820px;
+      min-width: 820px;
+      height: 500px;
+      position: relative;
+      background: var(--cream);
+      border: 8px solid var(--navy);
+      outline: 3px solid var(--gold);
+      outline-offset: -14px;
+      overflow: hidden;
+      color: var(--navy);
+      box-shadow: 0 18px 45px rgba(11, 30, 56, 0.22);
+    }
+
+    .corner-navy-right {
+      position: absolute;
+      top: 0; right: 0;
+      width: 190px; height: 190px;
+      background: var(--navy);
+      clip-path: polygon(0 0, 100% 0, 100% 100%);
+      border-bottom: 6px solid var(--gold);
+    }
+
+    .corner-navy-left {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 210px; height: 140px;
+      background: var(--navy);
+      clip-path: polygon(0 0, 0 100%, 100% 100%);
+    }
+
+    .top-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 26px 0;
+    }
+
+    .logo-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      padding: 4px;
+    }
+
+    .logo-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+    .title-banner {
+      background: linear-gradient(180deg, #173a68, #0d2340);
+      color: var(--gold-light);
+      border: 3px solid var(--gold);
+      border-radius: 14px;
+      padding: 8px 42px;
+      font-family: 'Amiri', serif;
+      font-size: 40px;
+      line-height: 1.15;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 205px 1fr 132px;
+      gap: 20px;
+      align-items: center;
+      padding: 18px 28px 14px;
+    }
+
+    .photo-box {
+      width: 195px;
+      height: 225px;
+      border: 5px solid var(--gold);
+      border-radius: 10px;
+      background: #e6ecf5;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+
+    .info-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: right;
+    }
+
+    .info-line {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy-dark);
+    }
+
+    .info-line span.label { color: #6c5218; font-weight: 700; }
+
+    .cv-box {
+      background: #fff;
+      border: 3px solid var(--gold);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cv-box small { font-size: 11px; font-weight: 800; color: var(--navy); }
+
+    .card-footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px 18px;
+      gap: 16px;
+    }
+
+    .role-pill {
+      background: var(--navy);
+      color: #fff;
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 6px 28px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .project-pill {
+      flex: 1;
+      text-align: center;
+      background: linear-gradient(90deg, #e9d399, #f7ebd0, #e9d399);
+      border: 3px solid var(--gold);
+      border-radius: 999px;
+      padding: 8px 24px;
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--navy-dark);
+    }
+
+    @media (max-width: 1050px) {
+      .app { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .panel, .theme-btn, .hint { display: none !important; }
+      .badge-card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="panel">
+      <div class="panel-header">
+        <h2>تعديل البطاقة</h2>
+        <button class="theme-btn" id="themeToggle" type="button">ليلي / نهاري</button>
+      </div>
+
+      <div class="field">
+        <label>عنوان المعرض</label>
+        <input id="inTitle" value="معرض العلوم" />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>الصفة</label>
+          <input id="inRolePrefix" value="الطالبة:" />
+        </div>
+        <div class="field">
+          <label>الشارة أسفل الصورة</label>
+          <input id="inBadge" value="مشارك" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>الاسم الكامل</label>
+        <input id="inName" value="ملك أشرف محروس بسيوني" />
+      </div>
+
+      <div class="field">
+        <label>الإشراف</label>
+        <input id="inSupervisor" value="إشراف: أ. طارق محمود" />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>المدرسة</label>
+          <input id="inSchool" value="مدرسة مطاي الثانوية بنات" />
+        </div>
+        <div class="field">
+          <label>الإدارة</label>
+          <input id="inAdmin" value="إدارة مطاي التعليمية" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>اسم المشروع</label>
+        <input id="inProject" value="اسم المشروع: الخلايا الكهروضغطية" />
+      </div>
+
+      <div class="field">
+        <label>نوع باركود السيرة الذاتية (CV)</label>
+        <select id="cvMode">
+          <option value="url">رابط CV (URL / Google Drive / LinkedIn)</option>
+          <option value="text">ملخص CV نصي مباشر</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>محتوى باركود الـ CV</label>
+        <textarea id="cvValue" placeholder="https://example.com/cv/malak">https://example.com/cv/malak-ashraf</textarea>
+      </div>
+
+      <div class="field">
+        <label>الصورة الشخصية</label>
+        <input type="file" id="filePhoto" accept="image/*" />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>شعار الإدارة (يمين)</label>
+          <input type="file" id="fileLogoRight" accept="image/*" />
+        </div>
+        <div class="field">
+          <label>شعار المدرسة (يسار)</label>
+          <input type="file" id="fileLogoLeft" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-gold" id="btnDownload" type="button">تحميل PNG</button>
+        <button class="btn btn-navy" id="btnPrint" type="button">طباعة</button>
+        <button class="btn btn-outline" id="btnSaveLocal" type="button">حفظ البيانات محلياً</button>
+      </div>
+    </aside>
+
+    <main class="preview-wrap">
+      <div class="card-stage">
+        <div class="badge-card" id="badgeCard">
+          <div class="corner-navy-right"></div>
+          <div class="corner-navy-left"></div>
+
+          <div class="top-bar">
+            <div class="logo-circle" id="logoRightBox">شعار الإدارة</div>
+            <div class="title-banner" id="outTitle">معرض العلوم</div>
+            <div class="logo-circle" id="logoLeftBox">شعار المدرسة</div>
+          </div>
+
+          <div class="card-body">
+            <div class="photo-box">
+              <img id="outPhoto" alt="صورة المشارك" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='240'%3E%3Crect width='100%25' height='100%25' fill='%23dce3ee'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23123056' font-size='18'%3Eاختر صورة%3C/text%3E%3C/svg%3E" />
+            </div>
+
+            <div class="info-lines">
+              <div class="info-line"><span class="label" id="outRolePrefix">الطالبة:</span> <span id="outName">ملك أشرف محروس بسيوني</span></div>
+              <div class="info-line" id="outSupervisor">إشراف: أ. طارق محمود</div>
+              <div class="info-line" id="outSchool">مدرسة مطاي الثانوية بنات</div>
+              <div class="info-line" id="outAdmin">إدارة مطاي التعليمية</div>
+            </div>
+
+            <div class="cv-box">
+              <div id="qrcode"></div>
+              <small>CV QR</small>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <div class="role-pill" id="outBadge">مشارك</div>
+            <div class="project-pill" id="outProject">اسم المشروع: الخلايا الكهروضغطية</div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">عند مسح الباركود بكاميرا الهاتف سيفتح رابط الـ CV أو يعرض النص المدخل مباشرة.</p>
+    </main>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let qrInstance = null;
+
+    function renderQR() {
+      const box = $('qrcode');
+      box.innerHTML = '';
+      const mode = $('cvMode').value;
+      const raw = $('cvValue').value.trim();
+      const payload = mode === 'text'
+        ? `CV - ${$('inName').value.trim()}\n${raw}`
+        : (raw || 'https://example.com');
+
+      qrInstance = new QRCode(box, {
+        text: payload,
+        width: 104,
+        height: 104,
+        colorDark: '#123056',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function syncCard() {
+      $('outTitle').textContent = $('inTitle').value;
+      $('outRolePrefix').textContent = $('inRolePrefix').value;
+      $('outName').textContent = $('inName').value;
+      $('outSupervisor').textContent = $('inSupervisor').value;
+      $('outSchool').textContent = $('inSchool').value;
+      $('outAdmin').textContent = $('inAdmin').value;
+      $('outBadge').textContent = $('inBadge').value;
+      $('outProject').textContent = $('inProject').value;
+      renderQR();
+    }
+
+    function bindFile(inputId, targetEl, isImg = false) {
+      $(inputId).addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (isImg) {
+            targetEl.src = reader.result;
+          } else {
+            targetEl.innerHTML = `<img src="${reader.result}" alt="logo" />`;
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    ['inTitle', 'inRolePrefix', 'inName', 'inSupervisor', 'inSchool', 'inAdmin', 'inBadge', 'inProject', 'cvMode', 'cvValue']
+      .forEach((id) => $(id).addEventListener('input', syncCard));
+
+    bindFile('filePhoto', $('outPhoto'), true);
+    bindFile('fileLogoRight', $('logoRightBox'), false);
+    bindFile('fileLogoLeft', $('logoLeftBox'), false);
+
+    $('themeToggle').addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+    });
+
+    $('btnPrint').addEventListener('click', () => window.print());
+
+    $('btnDownload').addEventListener('click', async () => {
+      const canvas = await html2canvas($('badgeCard'), { scale: 2, useCORS: true });
+      const link = document.createElement('a');
+      link.download = `badge-${($('inName').value || 'card').trim()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    $('btnSaveLocal').addEventListener('click', () => {
+      const data = {
+        title: $('inTitle').value,
+        rolePrefix: $('inRolePrefix').value,
+        badge: $('inBadge').value,
+        name: $('inName').value,
+        supervisor: $('inSupervisor').value,
+        school: $('inSchool').value,
+        admin: $('inAdmin').value,
+        project: $('inProject').value,
+        cvMode: $('cvMode').value,
+        cvValue: $('cvValue').value
+      };
+      localStorage.setItem('science_fair_badge_v1', JSON.stringify(data));
+      alert('تم حفظ البيانات محلياً في المتصفح.');
+    });
+
+    const saved = localStorage.getItem('science_fair_badge_v1');
+    if (saved) {
+      const d = JSON.parse(saved);
+      $('inTitle').value = d.title ?? $('inTitle').value;
+      $('inRolePrefix').value = d.rolePrefix ?? $('inRolePrefix').value;
+      $('inBadge').value = d.badge ?? $('inBadge').value;
+      $('inName').value = d.name ?? $('inName').value;
+      $('inSupervisor').value = d.supervisor ?? $('inSupervisor').value;
+      $('inSchool').value = d.school ?? $('inSchool').value;
+      $('inAdmin').value = d.admin ?? $('inAdmin').value;
+      $('inProject').value = d.project ?? $('inProject').value;
+      $('cvMode').value = d.cvMode ?? $('cvMode').value;
+      $('cvValue').value = d.cvValue ?? $('cvValue').value;
+    }
+
+    syncCard();
+  </script>
+</body>
+</html>
